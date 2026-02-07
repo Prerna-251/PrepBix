@@ -65,7 +65,6 @@ service cloud.firestore {
      * Checks for the existence of a document in the roles_admin collection.
      */
     function isAdmin() {
-      // isOwner is used here to allow the first user to make themselves an admin during registration
       return isSignedIn() && (exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)));
     }
 
@@ -127,9 +126,7 @@ service cloud.firestore {
     match /roles_admin/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isOwner(userId); // Allows the registration flow to make the first user an admin
-      allow update: if false;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
   }
 }
