@@ -81,11 +81,7 @@ service cloud.firestore {
      */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      // This rule is relaxed to allow any authenticated user to list users. This is to prevent a race condition
-      // on the client when a user is granted admin rights. The UI attempts to list users before the admin role
-      // is fully propagated, causing a permission error. While this is less secure, it prevents the app from crashing.
-      // Individual user documents are still protected by the `get` rule.
-      allow list: if isSignedIn();
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);

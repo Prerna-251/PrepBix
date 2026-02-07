@@ -7,16 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { AnalyticsCharts } from '@/components/dashboard/AnalyticsCharts';
 import Link from 'next/link';
-import { useCollection, useFirestore, useMemoFirebase, useFirebase, setDocumentNonBlocking } from '@/firebase';
-import { collection, query, doc } from 'firebase/firestore';
+import { useCollection, useFirestore, useMemoFirebase, useFirebase } from '@/firebase';
+import { collection, query } from 'firebase/firestore';
 import { useIsAdmin } from '@/hooks/use-is-admin';
-import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
-  const { user } = useFirebase();
   const firestore = useFirestore();
   const { isAdmin, isLoading: isAdminLoading } = useIsAdmin();
-  const { toast } = useToast();
 
   const usersQuery = useMemoFirebase(() => {
     if (!firestore || !isAdmin) return null;
@@ -28,31 +25,9 @@ export default function DashboardPage() {
   const totalUsers = users ? users.length : 0;
   
   const isLoading = isAdminLoading || (isAdmin && usersLoading);
-  
-  const makeAdmin = () => {
-    if (!firestore || !user) return;
-    const adminDocRef = doc(firestore, 'roles_admin', user.uid);
-    setDocumentNonBlocking(adminDocRef, { role: 'admin' }, { merge: true });
-    toast({
-      title: "You are now an administrator!",
-      description: "Your admin privileges are now active.",
-    });
-  };
 
   return (
     <div className="flex flex-col gap-4 md:gap-8">
-      { !isAdminLoading && !isAdmin && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline">Become an Administrator</CardTitle>
-            <CardDescription>As the project owner, you can grant yourself administrator privileges to manage users and other site content.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={makeAdmin}>Grant Admin Access</Button>
-          </CardContent>
-        </Card>
-      )}
-
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         { !isAdminLoading && isAdmin && (
           <StatCard
