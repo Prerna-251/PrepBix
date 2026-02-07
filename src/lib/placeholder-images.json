@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-learning",
+      "description": "A student learning online with a laptop",
+      "imageUrl": "https://images.unsplash.com/photo-1509062522246-3755977927d7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdHVkZW50JTIwbGVhcm5pbmd8ZW58MHx8fHwxNzcwMzYzMDM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student learning"
+    },
+    {
+      "id": "quant-apt",
+      "description": "Image representing quantitative aptitude with graphs and charts",
+      "imageUrl": "https://images.unsplash.com/photo-1767424196045-030bbde122a4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxncmFwaHMlMjBjaGFydHN8ZW58MHx8fHwxNzcwNDUwMTQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "graphs charts"
+    },
+    {
+      "id": "logical-res",
+      "description": "Image representing logical reasoning with puzzle pieces",
+      "imageUrl": "https://images.unsplash.com/photo-1707858951114-680df18fed4a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwdXp6bGUlMjBhYnN0cmFjdHxlbnwwfHx8fDE3NzA0NTAxNDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "puzzle abstract"
+    },
+    {
+      "id": "verbal-abl",
+      "description": "Image representing verbal ability with books and text",
+      "imageUrl": "https://images.unsplash.com/photo-1605008803760-47f5528eef66?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxib29rcyUyMHRleHR8ZW58MHx8fHwxNzcwNDUwMTQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "books text"
+    },
+    {
+      "id": "coding-prac",
+      "description": "Image representing coding with code on a screen",
+      "imageUrl": "https://images.unsplash.com/photo-1658274474930-bb27a64022c2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjb2RlJTIwc2NyZWVufGVufDB8fHx8MTc3MDQxMjE1NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "code screen"
+    },
+    {
+      "id": "user-avatar-1",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzAzMzYzNzl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    }
+  ]
 }
