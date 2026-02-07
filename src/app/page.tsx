@@ -50,45 +50,50 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    if (user && !isUserLoading) {
+    // After a user clicks "Try Demo", they become an anonymous user.
+    // This effect redirects them to the dashboard to start the demo experience.
+    // Regular logged-in users will not be redirected.
+    if (user?.isAnonymous) {
       router.push('/dashboard');
     }
-  }, [user, isUserLoading, router]);
-  
+  }, [user, router]);
+
   const handleDemoLogin = () => {
     if (auth) {
         initiateAnonymousSignIn(auth);
     }
   };
 
-  if (isUserLoading || user) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <p>Loading...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-16 flex items-center bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <Link href="#" className="flex items-center justify-center" prefetch={false}>
+        <Link href="/" className="flex items-center justify-center" prefetch={false}>
           <Logo className="h-8 w-auto" />
           <span className="sr-only">PrepBIX</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-          <Link
-            href="/login"
-            className="text-sm font-medium hover:underline underline-offset-4"
-            prefetch={false}
-          >
-            Login
-          </Link>
-          <Button asChild>
-            <Link href="/register" prefetch={false}>
-              Get Started
-            </Link>
-          </Button>
+          {isUserLoading ? (
+            <div className="h-10 w-32 animate-pulse rounded-md bg-muted" />
+          ) : user && !user.isAnonymous ? (
+            <Button asChild>
+              <Link href="/dashboard">Go to Dashboard</Link>
+            </Button>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-sm font-medium hover:underline underline-offset-4 self-center"
+                prefetch={false}
+              >
+                Login
+              </Link>
+              <Button asChild>
+                <Link href="/register" prefetch={false}>
+                  Get Started
+                </Link>
+              </Button>
+            </>
+          )}
         </nav>
       </header>
       <main className="flex-1">
@@ -105,12 +110,22 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="/register">Start for Free</Link>
-                  </Button>
-                   <Button size="lg" variant="outline" onClick={handleDemoLogin}>
-                    Try Demo
-                  </Button>
+                  {isUserLoading ? (
+                    <div className="h-11 w-48 animate-pulse rounded-md bg-muted" />
+                  ) : user && !user.isAnonymous ? (
+                     <Button asChild size="lg">
+                        <Link href="/dashboard">Go to Dashboard</Link>
+                      </Button>
+                  ) : (
+                    <>
+                      <Button asChild size="lg">
+                        <Link href="/register">Start for Free</Link>
+                      </Button>
+                       <Button size="lg" variant="outline" onClick={handleDemoLogin}>
+                        Try Demo
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
               {heroImage && (
