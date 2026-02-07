@@ -67,7 +67,7 @@ export default function Home() {
       <header className="px-4 lg:px-6 h-16 flex items-center bg-background/80 backdrop-blur-sm sticky top-0 z-50">
         <Link href="#" className="flex items-center justify-center" prefetch={false}>
           <Logo className="h-8 w-auto" />
-          <span className="sr-only">PrepAI</span>
+          <span className="sr-only">PrepBIX</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
           <Link
@@ -94,7 +94,7 @@ export default function Home() {
                     The Smart Way to Prepare for Placements
                   </h1>
                   <p className="max-w-[600px] text-foreground/80 md:text-xl">
-                    PrepAI combines curated learning paths, endless practice, and AI-powered insights to help you land your dream job.
+                    PrepBIX combines curated learning paths, endless practice, and AI-powered insights to help you land your dream job.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -144,7 +144,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-foreground/60">&copy; 2024 PrepAI. All rights reserved.</p>
+        <p className="text-xs text-foreground/60">&copy; 2024 PrepBIX. All rights reserved.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
             Terms of Service

@@ -6,7 +6,7 @@ import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
-  title: 'PrepAI',
+  title: 'PrepBIX',
   description: 'Your personal AI-powered placement preparation platform.',
 };
 
