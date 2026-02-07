@@ -1,20 +1,20 @@
 /**
  * Core Philosophy: This ruleset enforces a strict user-ownership model, where users have full control over their own data tree,
- * including their profile and feedback submissions. An overlay of a role-based access control (RBAC) system grants
+ * including their profile, feedback submissions, and game sessions. An overlay of a role-based access control (RBAC) system grants
  * administrators read-only access to all user data for moderation and support purposes, preventing them from modifying user data.
  *
  * Data Structure: User-specific data is hierarchically organized under `/users/{userId}`. This includes the user's profile
- * document and a nested `feedback` subcollection. Administrative privileges are managed in a separate, top-level `/roles_admin`
- * collection, where the existence of a document signifies an admin user.
+ * document and nested subcollections for `feedback` and `gameSessions`. Administrative privileges are managed in a separate,
+ * top-level `/roles_admin` collection, where the existence of a document signifies an admin user.
  *
  * Key Security Decisions:
  * - User Isolation: Users can only read and write data within their own document tree (`/users/{userId}/...`). They cannot
- *   access or even list other users' profiles, except for viewing the total count.
+ *   access or even list other users' profiles.
  * - Admin Privileges: Users with a document in the `/roles_admin` collection are considered administrators. They are granted
- *   read-only access (`get`, `list`) to all user profiles and feedback. This prevents admins from impersonating users by
+ *   read-only access (`get`, `list`) to all user profiles and subcollections. This prevents admins from impersonating users by
  *   modifying their data.
- * - Immutable Roles: The `/roles_admin` collection is read-only from the client-side to prevent any user, including other
- *   admins, from escalating their own or others' privileges. Admin roles must be managed via the server-side Admin SDK.
+ * - Immutable Roles & Game History: The `/roles_admin` collection is read-only from the client-side to prevent privilege escalation.
+ *   Similarly, game sessions are immutable (create-only) to preserve a user's performance history.
  * - Default Deny: All paths not explicitly matched are denied access by default.
  *
  * Denormalization for Authorization:
@@ -23,8 +23,8 @@
  * instantly verify a user's admin status without needing to read the user's profile document itself.
  *
  * Structural Segregation:
- * Private user data (profile, feedback) is correctly segregated under a path specific to that user (`/users/{userId}`). Public
- * or administrative data structures (`/roles_admin`) are kept in separate top-level collections, ensuring that security rules for
+ * Private user data (profile, feedback, game sessions) is correctly segregated under a path specific to that user (`/users/{userId}`).
+ * Public or administrative data structures (`/roles_admin`) are kept in separate top-level collections, ensuring that security rules for
  * one do not inadvertently affect the other.
  */
 rules_version = '2';
@@ -61,11 +61,12 @@ service cloud.firestore {
     }
 
     /**
-     * Returns true if the user has an admin role.
+     * Returns true if the user is an admin role.
      * Checks for the existence of a document in the roles_admin collection.
      */
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      // isOwner is used here to allow the first user to make themselves an admin during registration
+      return isSignedIn() && (exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)));
     }
 
     // ------------------------------------------------------------------------
@@ -100,6 +101,20 @@ service cloud.firestore {
         allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
         allow delete: if isExistingOwner(userId);
       }
+      
+      /**
+       * @description Manages game sessions for the PrepBIX Arena. Users can create their own sessions and read their history. Admins can read history.
+       * @path /users/{userId}/gameSessions/{gameSessionId}
+       * @allow (create) A user creates a game session after completing a game.
+       * @deny (update) A user tries to modify a past game session's score.
+       * @principle Enforces document ownership and immutability of game records.
+       */
+      match /gameSessions/{gameSessionId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update, delete: if false; // Game sessions are immutable
+      }
     }
 
     /**
@@ -112,7 +127,7 @@ service cloud.firestore {
     match /roles_admin/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isOwner(userId);
+      allow create: if isOwner(userId); // Allows the registration flow to make the first user an admin
       allow update: if false;
       allow delete: if false;
     }

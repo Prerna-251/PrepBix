@@ -157,7 +157,10 @@ export const mockTests = [
       { id: 201, text: 'Find the correctly spelt word.', options: ['Accomodate', 'Acommodate', 'Accommodate', 'Acomodate'], correctAnswer: 'Accommodate', explanation: '"Accommodate" is the correct spelling, with two "c"s and two "m"s.', difficulty: 'Easy'},
       { id: 202, text: 'Find the next number in the series: 7, 10, 8, 11, 9, 12, ...', options: ['7', '10', '12', '13'], correctAnswer: '10', explanation: 'This is an alternating series. One series is 7, 8, 9, 10... and the other is 10, 11, 12...', difficulty: 'Medium'},
   ] },
-  { id: 3, companyName: 'Wipro', icon: '/icons/wipro.png', questions: [] },
+  { id: 3, companyName: 'Wipro', icon: '/icons/wipro.png', questions: [
+    { id: 301, text: 'A can do a piece of work in 10 days and B can do it in 15 days. How long will they take if they work together?', options: ['5 days', '6 days', '7 days', '8 days'], correctAnswer: '6 days', explanation: 'A\'s 1 day work = 1/10. B\'s 1 day work = 1/15. (A+B)\'s 1 day work = 1/10 + 1/15 = 5/30 = 1/6. So they will take 6 days together.', difficulty: 'Easy' },
+    { id: 302, text: 'What is the time complexity to access an element in an array by its index?', options: ['O(1)', 'O(n)', 'O(log n)', 'O(n^2)'], correctAnswer: 'O(1)', explanation: 'Accessing an element by its index in an array is a constant time operation because the memory location can be calculated directly.', difficulty: 'Easy' },
+  ] },
   { id: 4, companyName: 'Accenture', icon: '/icons/accenture.png', questions: [] },
   { id: 5, companyName: 'Capgemini', icon: '/icons/capgemini.png', questions: [] },
 ];

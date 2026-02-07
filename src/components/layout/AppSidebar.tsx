@@ -14,13 +14,14 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/Logo';
-import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare, Shield } from 'lucide-react';
+import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare, Shield, Swords } from 'lucide-react';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/categories', label: 'Categories', icon: Shapes },
   { href: '/mock-tests', label: 'Mock Tests', icon: Target },
+  { href: '/arena', label: 'Arena', icon: Swords },
   { href: '/mistake-book', label: 'Mistake Book', icon: Bot },
   { href: '/bookmarks', label: 'Bookmarks', icon: Bookmark },
   { href: '/feedback', label: 'Feedback', icon: MessageSquare },

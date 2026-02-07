@@ -97,6 +97,66 @@
         "feedbackText",
         "submissionDate"
       ]
+    },
+    "GameSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Game Session",
+      "type": "object",
+      "description": "Represents a single game session in the PrepBIX Arena.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the game session."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who played the game."
+        },
+        "score": {
+          "type": "number",
+          "description": "The final score of the game."
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "The accuracy percentage of the game."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time the game session was created.",
+          "format": "date-time"
+        },
+        "topic": {
+          "type": "string",
+          "description": "The topic selected for the game."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The difficulty level selected for the game."
+        },
+        "questions": {
+          "type": "array",
+          "description": "The questions attempted during the game.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "questionId": { "type": "number" },
+              "userAnswer": { "type": "string" },
+              "isCorrect": { "type": "boolean" }
+            },
+            "required": ["questionId", "userAnswer", "isCorrect"]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "score",
+        "accuracy",
+        "createdAt",
+        "topic",
+        "difficulty",
+        "questions"
+      ]
     }
   },
   "auth": {
@@ -155,6 +215,26 @@
             {
               "name": "feedbackId",
               "description": "The unique identifier of the feedback entry."
+            }
+          ]
+        }
+      },
+       {
+        "path": "/users/{userId}/gameSessions/{gameSessionId}",
+        "definition": {
+          "entityName": "GameSession",
+          "schema": {
+            "$ref": "#/backend/entities/GameSession"
+          },
+          "description": "Stores results of games played in the PrepBIX Arena. Path-based ownership ensures only the user can access their own game history.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who played the game."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique identifier of the game session."
             }
           ]
         }
