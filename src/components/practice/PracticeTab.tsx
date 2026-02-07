@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Bookmark, Lightbulb, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Bookmark, Lightbulb, ArrowLeft, ArrowRight, PencilRuler } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 
@@ -23,6 +23,20 @@ export function PracticeTab({ questions }: PracticeTabProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
+
+  if (!questions || questions.length === 0) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center text-center p-12">
+          <PencilRuler className="h-12 w-12 text-muted-foreground mb-4" />
+          <h3 className="text-xl font-semibold">No Questions Yet</h3>
+          <p className="text-muted-foreground mt-2">
+            Practice questions for this topic are not available yet. Please check back later.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const currentQuestion = questions[currentQuestionIndex];
   const isCorrect = selectedOption === currentQuestion.correctAnswer;
