@@ -9,17 +9,24 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { SidebarTrigger } from '../ui/sidebar';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Home, Settings, LogOut } from 'lucide-react';
+import { useUser, useAuth } from '@/firebase';
 
 export function Header() {
-  const avatar = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
+  const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
   const pathname = usePathname();
   const { isMobile } = useSidebar();
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push('/');
+  };
 
   const getPageTitle = () => {
     const segments = pathname.split('/').filter(Boolean);
@@ -42,13 +49,13 @@ export function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
               <Avatar>
-                {avatar && <AvatarImage src={avatar.imageUrl} alt="User Avatar" />}
-                <AvatarFallback>U</AvatarFallback>
+                {user?.photoURL && <AvatarImage src={user.photoURL} alt="User Avatar" />}
+                <AvatarFallback>{user?.email?.[0].toUpperCase() || 'U'}</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuLabel>{user?.displayName || user?.email || 'My Account'}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/dashboard">
@@ -61,11 +68,9 @@ export function Header() {
               <span>Settings</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-             <DropdownMenuItem asChild>
-              <Link href="/">
+             <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Logout</span>
-              </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

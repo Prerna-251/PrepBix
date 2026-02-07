@@ -11,7 +11,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/Logo';
-import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy } from 'lucide-react';
+import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare } from 'lucide-react';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -19,6 +19,7 @@ const menuItems = [
   { href: '/mock-tests', label: 'Mock Tests', icon: Target },
   { href: '/mistake-book', label: 'Mistake Book', icon: Bot },
   { href: '/bookmarks', label: 'Bookmarks', icon: Bookmark },
+  { href: '/feedback', label: 'Feedback', icon: MessageSquare },
 ];
 
 

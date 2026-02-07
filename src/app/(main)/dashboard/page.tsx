@@ -1,20 +1,35 @@
+'use client';
+
 import { StatCard } from '@/components/dashboard/StatCard';
 import { dashboardStats } from '@/lib/data';
-import { Activity, CheckCircle, Percent, Clock, AlertTriangle, Trophy, BookOpen } from 'lucide-react';
+import { Activity, CheckCircle, Percent, Clock, AlertTriangle, Trophy, BookOpen, Users } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { AnalyticsCharts } from '@/components/dashboard/AnalyticsCharts';
 import Link from 'next/link';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query } from 'firebase/firestore';
 
 export default function DashboardPage() {
+  const firestore = useFirestore();
+
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'users'));
+  }, [firestore]);
+
+  const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
+
+  const totalUsers = users ? users.length : 0;
+  
   return (
     <div className="flex flex-col gap-4 md:gap-8">
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <StatCard
-          title="Total Attempted"
-          value={dashboardStats.totalAttempted}
-          icon={<Activity className="h-4 w-4 text-muted-foreground" />}
-          description="Total questions you've tried"
+          title="Total Users"
+          value={usersLoading ? '...' : totalUsers}
+          icon={<Users className="h-4 w-4 text-muted-foreground" />}
+          description="Total registered users on the platform"
         />
         <StatCard
           title="Accuracy"
