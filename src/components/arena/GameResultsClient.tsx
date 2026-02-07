@@ -10,6 +10,8 @@ import { Trophy, CheckCircle, XCircle, Repeat } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 import { StatCard } from '../dashboard/StatCard';
+import { useState, useEffect } from 'react';
+import { RegisterPromptDialog } from '../shared/RegisterPromptDialog';
 
 export function GameResultsClient() {
     const router = useRouter();
@@ -17,14 +19,30 @@ export function GameResultsClient() {
     const { firestore, user } = useFirebase();
     const sessionId = searchParams.get('sessionId');
 
+    const [demoSession, setDemoSession] = useState<any | null>(null);
+
+    useEffect(() => {
+        try {
+            const results = sessionStorage.getItem('demoResults');
+            if (results) {
+                setDemoSession(JSON.parse(results));
+                sessionStorage.removeItem('demoResults');
+            }
+        } catch (e) {
+            console.error('Could not parse demo results from session storage', e);
+        }
+    }, []);
+
     const sessionDocRef = useMemoFirebase(() => {
-        if (!firestore || !user || !sessionId) return null;
+        if (demoSession || !firestore || !user || !sessionId) return null;
         return doc(firestore, 'users', user.uid, 'gameSessions', sessionId);
-    }, [firestore, user, sessionId]);
+    }, [firestore, user, sessionId, demoSession]);
 
-    const { data: session, isLoading } = useDoc(sessionDocRef);
+    const { data: firestoreSession, isLoading } = useDoc(sessionDocRef);
 
-    if (isLoading) {
+    const session = demoSession || firestoreSession;
+
+    if (isLoading && !session) {
         return <p>Loading results...</p>;
     }
 
@@ -45,6 +63,7 @@ export function GameResultsClient() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-6">
+             <RegisterPromptDialog open={!!demoSession} />
             <Card>
                 <CardHeader className="text-center">
                     <Trophy className="mx-auto h-12 w-12 text-yellow-500" />

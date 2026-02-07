@@ -14,24 +14,27 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/Logo';
-import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare, Shield, Swords } from 'lucide-react';
+import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare, Shield, Swords, Lock } from 'lucide-react';
 import { useIsAdmin } from '@/hooks/use-is-admin';
+import { useUser } from '@/firebase';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/categories', label: 'Categories', icon: Shapes },
-  { href: '/mock-tests', label: 'Mock Tests', icon: Target },
+  { href: '/mock-tests', label: 'Mock Tests', icon: Target, locked: true },
   { href: '/arena', label: 'Arena', icon: Swords },
-  { href: '/mistake-book', label: 'Mistake Book', icon: Bot },
-  { href: '/bookmarks', label: 'Bookmarks', icon: Bookmark },
-  { href: '/feedback', label: 'Feedback', icon: MessageSquare },
+  { href: '/mistake-book', label: 'Mistake Book', icon: Bot, locked: true },
+  { href: '/bookmarks', label: 'Bookmarks', icon: Bookmark, locked: true },
+  { href: '/feedback', label: 'Feedback', icon: MessageSquare, locked: true },
 ];
 
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { user } = useUser();
   const isActive = (href: string) => pathname === href || (href !== '/dashboard' && pathname.startsWith(href));
   const { isAdmin, isLoading } = useIsAdmin();
+  const isAnonymous = user?.isAnonymous;
 
   return (
     <Sidebar>
@@ -40,19 +43,25 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {menuItems.map((item) => (
-            <SidebarMenuItem key={item.label}>
-              <Link href={item.href}>
-                <SidebarMenuButton
-                  isActive={isActive(item.href)}
-                  tooltip={{ children: item.label }}
-                >
-                  <item.icon />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
+          {menuItems.map((item) => {
+            const isDisabled = item.locked && isAnonymous;
+            return (
+                <SidebarMenuItem key={item.label}>
+                <Link href={isDisabled ? '#' : item.href} aria-disabled={isDisabled} tabIndex={isDisabled ? -1 : undefined}>
+                    <SidebarMenuButton
+                    isActive={!isDisabled && isActive(item.href)}
+                    tooltip={{ children: isDisabled ? 'Register to use this feature' : item.label }}
+                    disabled={isDisabled}
+                    className="relative"
+                    >
+                    <item.icon />
+                    <span>{item.label}</span>
+                    {isDisabled && <Lock className="absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />}
+                    </SidebarMenuButton>
+                </Link>
+                </SidebarMenuItem>
+            )
+          })}
         </SidebarMenu>
         { !isLoading && isAdmin && (
           <>

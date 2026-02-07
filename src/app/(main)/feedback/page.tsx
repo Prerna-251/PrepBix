@@ -12,6 +12,7 @@ import { useFirebase, addDocumentNonBlocking } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import Link from 'next/link';
 
 const feedbackSchema = z.object({
   feedbackText: z.string().min(10, { message: 'Feedback must be at least 10 characters long.' }),
@@ -21,6 +22,7 @@ const feedbackSchema = z.object({
 export default function FeedbackPage() {
   const { firestore, user } = useFirebase();
   const { toast } = useToast();
+  const isAnonymous = user?.isAnonymous;
 
   const form = useForm<z.infer<typeof feedbackSchema>>({
     resolver: zodResolver(feedbackSchema),
@@ -31,11 +33,11 @@ export default function FeedbackPage() {
   });
 
   const onSubmit = (values: z.infer<typeof feedbackSchema>) => {
-    if (!user) {
+    if (!user || isAnonymous) {
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: 'You must be logged in to submit feedback.',
+        title: 'Feature Locked',
+        description: 'You must have an account to submit feedback.',
       });
       return;
     }
@@ -53,6 +55,28 @@ export default function FeedbackPage() {
     });
     form.reset();
   };
+
+  if (isAnonymous) {
+      return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Submit Feedback</CardTitle>
+                <CardDescription>We would love to hear your thoughts on our platform.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex flex-col items-center justify-center text-center p-12 border-2 border-dashed rounded-lg">
+                    <h3 className="text-xl font-semibold">Feature Locked</h3>
+                    <p className="text-muted-foreground mt-2 max-w-sm mx-auto">
+                        Submitting feedback requires an account. Register for free to share your thoughts and help us improve.
+                    </p>
+                    <Button asChild className="mt-4">
+                        <Link href="/register">Register Now</Link>
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+      )
+  }
 
   return (
     <Card>

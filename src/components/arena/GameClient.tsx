@@ -29,6 +29,7 @@ export function GameClient() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { firestore, user } = useFirebase();
+    const isAnonymous = user?.isAnonymous;
 
     const topicSlug = searchParams.get('topic');
     const difficulty = searchParams.get('difficulty');
@@ -50,14 +51,14 @@ export function GameClient() {
     }, [topicSlug, difficulty, router]);
 
     const finishGame = useCallback(async () => {
-        if (!user || !topicSlug || !difficulty) return;
         setIsPaused(true);
+        if (!topicSlug || !difficulty) return;
 
         const correctAnswers = userAnswers.filter(a => a.isCorrect).length;
         const accuracy = userAnswers.length > 0 ? (correctAnswers / userAnswers.length) * 100 : 0;
         
         const sessionData = {
-            userId: user.uid,
+            userId: user?.uid,
             topic: topicSlug,
             difficulty: difficulty,
             score: score,
@@ -66,16 +67,26 @@ export function GameClient() {
             createdAt: new Date().toISOString(),
         };
 
-        const sessionsCollectionRef = collection(firestore, 'users', user.uid, 'gameSessions');
-        const docRef = await addDocumentNonBlocking(sessionsCollectionRef, sessionData);
+        if (user && !isAnonymous) {
+            const sessionsCollectionRef = collection(firestore, 'users', user.uid, 'gameSessions');
+            const docRef = await addDocumentNonBlocking(sessionsCollectionRef, sessionData);
 
-        if (docRef) {
-            router.push(`/arena/results?sessionId=${docRef.id}`);
+            if (docRef) {
+                router.push(`/arena/results?sessionId=${docRef.id}`);
+            } else {
+                router.push('/arena/history');
+            }
         } else {
-            // Handle error, maybe redirect to history or show a toast
-            router.push('/arena/history');
+            // Guest user flow
+            try {
+                sessionStorage.setItem('demoResults', JSON.stringify(sessionData));
+            } catch (e) {
+                console.error('Failed to save demo results to session storage', e);
+            }
+            router.push('/arena/results');
         }
-    }, [userAnswers, score, user, firestore, topicSlug, difficulty, router]);
+
+    }, [userAnswers, score, user, isAnonymous, firestore, topicSlug, difficulty, router]);
 
     useEffect(() => {
         if (isPaused || questions.length === 0) return;
@@ -107,7 +118,6 @@ export function GameClient() {
         setCurrentQuestionIndex(prev => prev + 1);
     };
 
-    // This check is refined to only show "Not Enough Questions" after the user has tried to start the game.
     if (questions.length === 0 && !showStartDialog) {
         return (
             <Card>
@@ -125,8 +135,6 @@ export function GameClient() {
     const currentQuestion = questions[currentQuestionIndex];
     const progress = (timeLeft / GAME_DURATION_SECONDS) * 100;
 
-    // After the last question is answered, currentQuestion becomes undefined. This happens before the
-    // useEffect hook can call finishGame and redirect. This check prevents a crash.
     if (!currentQuestion && !isPaused) {
         return (
             <div className="flex h-full w-full items-center justify-center">

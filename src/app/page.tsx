@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Logo } from '@/components/Logo';
-import { useUser } from '@/firebase';
+import { useUser, useAuth, initiateAnonymousSignIn } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
@@ -46,6 +46,7 @@ const features = [
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === "hero-learning");
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -53,6 +54,12 @@ export default function Home() {
       router.push('/dashboard');
     }
   }, [user, isUserLoading, router]);
+  
+  const handleDemoLogin = () => {
+    if (auth) {
+        initiateAnonymousSignIn(auth);
+    }
+  };
 
   if (isUserLoading || user) {
     return (
@@ -100,6 +107,9 @@ export default function Home() {
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   <Button asChild size="lg">
                     <Link href="/register">Start for Free</Link>
+                  </Button>
+                   <Button size="lg" variant="outline" onClick={handleDemoLogin}>
+                    Try Demo
                   </Button>
                 </div>
               </div>

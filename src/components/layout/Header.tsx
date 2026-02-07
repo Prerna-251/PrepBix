@@ -13,7 +13,7 @@ import { SidebarTrigger } from '../ui/sidebar';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSidebar } from '@/components/ui/sidebar';
-import { Home, Settings, LogOut } from 'lucide-react';
+import { Home, Settings, LogOut, UserPlus } from 'lucide-react';
 import { useUser, useAuth } from '@/firebase';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -23,10 +23,16 @@ export function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const { isMobile } = useSidebar();
+  const isAnonymous = user?.isAnonymous;
 
   const handleLogout = async () => {
     await auth.signOut();
     router.push('/');
+  };
+
+  const handleRegisterRedirect = async () => {
+    await auth.signOut();
+    router.push('/register');
   };
 
   const getPageTitle = () => {
@@ -52,28 +58,41 @@ export function Header() {
             <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
               <Avatar>
                 {user?.photoURL && <AvatarImage src={user.photoURL} alt="User Avatar" />}
-                <AvatarFallback>{user?.email?.[0].toUpperCase() || 'U'}</AvatarFallback>
+                <AvatarFallback>{isAnonymous ? 'G' : (user?.email?.[0].toUpperCase() || 'U')}</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{user?.displayName || user?.email || 'My Account'}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/dashboard">
-                <Home className="mr-2 h-4 w-4" />
-                <span>Dashboard</span>
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-             <DropdownMenuItem onClick={handleLogout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Logout</span>
-            </DropdownMenuItem>
+            {isAnonymous ? (
+                <>
+                    <DropdownMenuLabel>Guest User</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleRegisterRedirect}>
+                        <UserPlus className="mr-2 h-4 w-4" />
+                        <span>Register Now</span>
+                    </DropdownMenuItem>
+                </>
+            ) : (
+                <>
+                    <DropdownMenuLabel>{user?.displayName || user?.email || 'My Account'}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                    <Link href="/dashboard">
+                        <Home className="mr-2 h-4 w-4" />
+                        <span>Dashboard</span>
+                    </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Logout</span>
+                    </DropdownMenuItem>
+                </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

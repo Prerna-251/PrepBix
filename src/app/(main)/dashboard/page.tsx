@@ -7,12 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { AnalyticsCharts } from '@/components/dashboard/AnalyticsCharts';
 import Link from 'next/link';
-import { useCollection, useFirestore, useMemoFirebase, useFirebase } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useFirebase, useUser } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import { useIsAdmin } from '@/hooks/use-is-admin';
+import { AnonymousDashboard } from '@/components/dashboard/AnonymousDashboard';
 
 export default function DashboardPage() {
   const firestore = useFirestore();
+  const { user } = useUser();
   const { isAdmin, isLoading: isAdminLoading } = useIsAdmin();
 
   const usersQuery = useMemoFirebase(() => {
@@ -25,6 +27,10 @@ export default function DashboardPage() {
   const totalUsers = users ? users.length : 0;
   
   const isLoading = isAdminLoading || (isAdmin && usersLoading);
+  
+  if (user?.isAnonymous) {
+    return <AnonymousDashboard />;
+  }
 
   return (
     <div className="flex flex-col gap-4 md:gap-8">
