@@ -2,12 +2,14 @@ import Image from 'next/image';
 
 export function Logo() {
   return (
-    <Image
-      src="/icon.png"
-      alt="PrepBIX Logo"
-      width={130}
-      height={56}
-      priority
-    />
+    <div style={{ width: '130px', height: '56px', position: 'relative' }}>
+        <Image
+          src="/icon.png"
+          alt="PrepBIX Logo"
+          fill
+          style={{ objectFit: 'contain' }}
+          priority
+        />
+    </div>
   );
 }
