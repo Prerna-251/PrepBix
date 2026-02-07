@@ -39,7 +39,7 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <Logo className="h-8" />
+        <Logo />
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
