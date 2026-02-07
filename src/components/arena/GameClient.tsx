@@ -107,7 +107,8 @@ export function GameClient() {
         setCurrentQuestionIndex(prev => prev + 1);
     };
 
-    if (questions.length === 0) {
+    // This check is refined to only show "Not Enough Questions" after the user has tried to start the game.
+    if (questions.length === 0 && !showStartDialog) {
         return (
             <Card>
                 <CardContent className="p-12 text-center">
@@ -123,6 +124,16 @@ export function GameClient() {
     
     const currentQuestion = questions[currentQuestionIndex];
     const progress = (timeLeft / GAME_DURATION_SECONDS) * 100;
+
+    // After the last question is answered, currentQuestion becomes undefined. This happens before the
+    // useEffect hook can call finishGame and redirect. This check prevents a crash.
+    if (!currentQuestion && !isPaused) {
+        return (
+            <div className="flex h-full w-full items-center justify-center">
+                <p>Finishing Battle...</p>
+            </div>
+        );
+    }
 
     return (
         <>
@@ -143,31 +154,33 @@ export function GameClient() {
                 </AlertDialogContent>
             </AlertDialog>
         
-            <Card className="w-full max-w-3xl mx-auto">
-                <CardHeader>
-                    <div className="flex justify-between items-center gap-4">
-                        <CardTitle>Score: {score}</CardTitle>
-                        <div className="text-lg font-bold text-primary">{timeLeft}s</div>
-                        <CardTitle>Q: {currentQuestionIndex + 1}/{questions.length}</CardTitle>
-                    </div>
-                    <Progress value={progress} className="w-full mt-2" />
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <p className="text-lg font-medium text-center min-h-[6rem]">{currentQuestion.text}</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {currentQuestion.options.map((option: string) => (
-                            <Button
-                                key={option}
-                                variant="outline"
-                                className="h-auto py-3 text-left whitespace-normal justify-center"
-                                onClick={() => handleAnswer(option)}
-                            >
-                                {option}
-                            </Button>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
+            {currentQuestion && (
+                <Card className="w-full max-w-3xl mx-auto">
+                    <CardHeader>
+                        <div className="flex justify-between items-center gap-4">
+                            <CardTitle>Score: {score}</CardTitle>
+                            <div className="text-lg font-bold text-primary">{timeLeft}s</div>
+                            <CardTitle>Q: {currentQuestionIndex + 1}/{questions.length}</CardTitle>
+                        </div>
+                        <Progress value={progress} className="w-full mt-2" />
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <p className="text-lg font-medium text-center min-h-[6rem]">{currentQuestion.text}</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {currentQuestion.options.map((option: string) => (
+                                <Button
+                                    key={option}
+                                    variant="outline"
+                                    className="h-auto py-3 text-left whitespace-normal justify-center"
+                                    onClick={() => handleAnswer(option)}
+                                >
+                                    {option}
+                                </Button>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
         </>
     );
 }
