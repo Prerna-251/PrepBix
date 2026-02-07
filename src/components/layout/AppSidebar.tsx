@@ -6,12 +6,16 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter
+  SidebarFooter,
+  SidebarSeparator,
+  SidebarGroup,
+  SidebarGroupLabel
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/Logo';
-import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare, Shield } from 'lucide-react';
+import { useIsAdmin } from '@/hooks/use-is-admin';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -26,6 +30,7 @@ const menuItems = [
 export function AppSidebar() {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || (href !== '/dashboard' && pathname.startsWith(href));
+  const { isAdmin, isLoading } = useIsAdmin();
 
   return (
     <Sidebar>
@@ -48,6 +53,24 @@ export function AppSidebar() {
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
+        { !isLoading && isAdmin && (
+          <>
+            <SidebarSeparator />
+            <SidebarGroup>
+                <SidebarGroupLabel>Admin</SidebarGroupLabel>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <Link href="/admin/users">
+                            <SidebarMenuButton isActive={isActive('/admin/users')} tooltip={{ children: 'Users' }}>
+                                <Shield />
+                                <span>Users</span>
+                            </SidebarMenuButton>
+                        </Link>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarGroup>
+          </>
+        )}
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>

@@ -15,6 +15,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Home, Settings, LogOut } from 'lucide-react';
 import { useUser, useAuth } from '@/firebase';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Header() {
   const { user } = useUser();
@@ -45,6 +46,7 @@ export function Header() {
       <h1 className="font-headline text-2xl font-semibold">{getPageTitle()}</h1>
 
       <div className="ml-auto flex items-center gap-2">
+        <ThemeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="icon" className="overflow-hidden rounded-full">

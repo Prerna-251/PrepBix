@@ -9,28 +9,34 @@ import { AnalyticsCharts } from '@/components/dashboard/AnalyticsCharts';
 import Link from 'next/link';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
+import { useIsAdmin } from '@/hooks/use-is-admin';
 
 export default function DashboardPage() {
   const firestore = useFirestore();
+  const { isAdmin, isLoading: isAdminLoading } = useIsAdmin();
 
   const usersQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !isAdmin) return null;
     return query(collection(firestore, 'users'));
-  }, [firestore]);
+  }, [firestore, isAdmin]);
 
   const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
 
   const totalUsers = users ? users.length : 0;
   
+  const isLoading = isAdminLoading || (isAdmin && usersLoading);
+  
   return (
     <div className="flex flex-col gap-4 md:gap-8">
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
-        <StatCard
-          title="Total Users"
-          value={usersLoading ? '...' : totalUsers}
-          icon={<Users className="h-4 w-4 text-muted-foreground" />}
-          description="Total registered users on the platform"
-        />
+        { !isAdminLoading && isAdmin && (
+          <StatCard
+            title="Total Users"
+            value={isLoading ? '...' : totalUsers}
+            icon={<Users className="h-4 w-4 text-muted-foreground" />}
+            description="Total registered users on the platform"
+          />
+        )}
         <StatCard
           title="Accuracy"
           value={`${dashboardStats.accuracy}%`}
@@ -64,7 +70,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {dashboardStats.strongTopics.map((topic) => (
-              <div key={topic} className="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
+              <div key={topic} className="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800 dark:bg-green-900/50 dark:text-green-300">
                 {topic}
               </div>
             ))}
