@@ -1,6 +1,6 @@
 'use client';
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Legend } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Legend } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { topicAccuracyData, weeklyProgressData } from '@/lib/data';
@@ -30,18 +30,16 @@ export function AnalyticsCharts() {
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="h-[300px] w-full">
-            <ResponsiveContainer>
-              <BarChart data={topicAccuracyData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
-                <YAxis unit="%" />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent indicator="dot" />}
-                />
-                <Bar dataKey="accuracy" fill="var(--color-accuracy)" radius={4} />
-              </BarChart>
-            </ResponsiveContainer>
+            <BarChart accessibilityLayer data={topicAccuracyData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
+              <YAxis unit="%" />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent indicator="dot" />}
+              />
+              <Bar dataKey="accuracy" fill="var(--color-accuracy)" radius={4} />
+            </BarChart>
           </ChartContainer>
         </CardContent>
       </Card>
@@ -52,20 +50,18 @@ export function AnalyticsCharts() {
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="h-[300px] w-full">
-            <ResponsiveContainer>
-              <BarChart data={weeklyProgressData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="week" tickLine={false} tickMargin={10} axisLine={false} />
-                <YAxis />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent indicator="dot" />}
-                />
-                <Legend />
-                <Bar dataKey="questions" fill="var(--color-questions)" radius={4} />
-                <Bar dataKey="quizzes" fill="var(--color-quizzes)" radius={4} />
-              </BarChart>
-            </ResponsiveContainer>
+            <BarChart accessibilityLayer data={weeklyProgressData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="week" tickLine={false} tickMargin={10} axisLine={false} />
+              <YAxis />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent indicator="dot" />}
+              />
+              <Legend />
+              <Bar dataKey="questions" fill="var(--color-questions)" radius={4} />
+              <Bar dataKey="quizzes" fill="var(--color-quizzes)" radius={4} />
+            </BarChart>
           </ChartContainer>
         </CardContent>
       </Card>
