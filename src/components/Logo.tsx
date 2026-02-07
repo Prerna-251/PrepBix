@@ -9,27 +9,44 @@ export function Logo() {
       aria-label="PrepBIX Logo"
     >
       <g>
-        {/* Icon: Abstract combo of book, cap, and growth chart */}
+        {/* Icon: Minimalist combination of an open book, checkmark, and growth arrow. */}
+        
         {/* Book shape */}
         <path
-          d="M13.913 28C20.0238 28 25 25.3137 25 22V7H3V22C3 25.3137 7.97616 28 13.913 28Z"
+          d="M14 28C21 28 25 25.3137 25 22V7H3V22C3 25.3137 7 28 14 28Z"
           fill="#CEA2FD"
         />
-        {/* Page line */}
-        <line x1="14" y1="7" x2="14" y2="28" stroke="white" strokeWidth="1.5" />
-        {/* Graduation Cap shape */}
-        <path d="M14 1L28 8L14 15L0 8L14 1Z" fill="#CEA2FD" />
-        {/* Growth chart arrow (as tassel) */}
+        <path d="M14 7V28" stroke="white" strokeWidth="1.5" />
+
+        {/* Checkmark inside the book */}
         <path
-          d="M23 8V12.5L25 10.5"
+          d="M8 16L12 20L20 12"
+          stroke="white"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        
+        {/* Upward Growth Arrow */}
+        <path
+          d="M14 7L14 1"
           stroke="#FF7900"
-          strokeWidth="2"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M11 4L14 1L17 4"
+          stroke="#FF7900"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
       </g>
+      
+      {/* Typography */}
       <text
-        x="36"
+        x="40"
         y="23"
         fontFamily="sans-serif"
         fontSize="18"
@@ -39,7 +56,7 @@ export function Logo() {
         Prep
       </text>
       <text
-        x="84"
+        x="90"
         y="23"
         fontFamily="sans-serif"
         fontSize="18"
