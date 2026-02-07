@@ -6,16 +6,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { useIsAdmin } from '@/hooks/use-is-admin';
 
 export default function AdminUsersPage() {
     const firestore = useFirestore();
+    const { isAdmin, isLoading: isAdminLoading } = useIsAdmin();
 
     const usersQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        // Only build the query if we know the user is an admin
+        if (!firestore || !isAdmin) return null;
         return query(collection(firestore, 'users'));
-    }, [firestore]);
+    }, [firestore, isAdmin]);
 
     const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
+
+    const isLoading = isAdminLoading || usersLoading;
 
     return (
         <Card>
@@ -24,7 +29,7 @@ export default function AdminUsersPage() {
                 <CardDescription>View and manage all registered users on the platform.</CardDescription>
             </CardHeader>
             <CardContent>
-                {usersLoading ? (
+                {isLoading ? (
                     <p>Loading users...</p>
                 ) : (
                     <Table>
