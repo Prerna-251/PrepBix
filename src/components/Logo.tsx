@@ -1,11 +1,15 @@
-import { BrainCircuit } from 'lucide-react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <div className={cn('flex items-center gap-2 text-primary', className)}>
-      <BrainCircuit className="h-full w-auto" />
-      <span className="font-headline text-2xl font-bold">PrepBIX</span>
-    </div>
+    <Image
+      src="https://storage.googleapis.com/studiopublic/prepbix_logo_20240723_092928.png"
+      alt="PrepBIX Logo"
+      width={1000}
+      height={700}
+      className={cn(className)}
+      priority
+    />
   );
 }
