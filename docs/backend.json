@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the PrepBIX platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user.",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date and time the user registered.",
+          "format": "date-time"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "The date and time of the user's last login.",
+          "format": "date-time"
+        },
+        "roleId": {
+          "type": "string",
+          "description": "Reference to Role. (Relationship: Role 1:N User)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "registrationDate",
+        "roleId"
+      ]
+    },
+    "Role": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Role",
+      "type": "object",
+      "description": "Represents a user role (e.g., User, Admin).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the role."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the role (e.g., 'User', 'Admin')."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Represents user feedback on the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the feedback entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Feedback)"
+        },
+        "feedbackText": {
+          "type": "string",
+          "description": "The text content of the user's feedback."
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "The date and time the feedback was submitted.",
+          "format": "date-time"
+        },
+        "rating": {
+          "type": "number",
+          "description": "An optional rating provided by the user (e.g., 1-5)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "feedbackText",
+        "submissionDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Path-based ownership ensures only the user (or an admin) can access their own profile data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Collection to store admin user roles. The existence of a document with a user's ID in this collection grants admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user with admin role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/feedback/{feedbackId}",
+        "definition": {
+          "entityName": "Feedback",
+          "schema": {
+            "$ref": "#/backend/entities/Feedback"
+          },
+          "description": "Stores user feedback. Path-based ownership ensures only the user (or an admin) can access their own feedback data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who submitted the feedback."
+            },
+            {
+              "name": "feedbackId",
+              "description": "The unique identifier of the feedback entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the PrepBIX application's requirements for user management, content organization, and user feedback.  The structure is optimized for security, scalability, and efficient querying. Authorization Independence is achieved through path-based ownership for user-related data (e.g., `/users/{userId}/feedback/{feedbackId}`) and role-based access control via dedicated role collections (e.g., `/roles_admin/{uid}`).  Since MySQL is the main datastore, Firestore will act as an extra data storage. \n\nSegregation ensures that collections with different security requirements are kept separate. For example, user profiles are stored under `/users/{userId}`, providing a private, path-based ownership model.  Feedback is stored as a subcollection of users to maintain ownership. Roles are stored in separate collections like `/roles_admin` for admin users.  The `firestorePaths` array defines the structure, including entity names, schema references, and descriptions, ensuring clarity and maintainability."
+  }
+}

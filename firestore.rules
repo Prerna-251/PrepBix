@@ -1,0 +1,120 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model, where users have full control over their own data tree,
+ * including their profile and feedback submissions. An overlay of a role-based access control (RBAC) system grants
+ * administrators read-only access to all user data for moderation and support purposes, preventing them from modifying user data.
+ *
+ * Data Structure: User-specific data is hierarchically organized under `/users/{userId}`. This includes the user's profile
+ * document and a nested `feedback` subcollection. Administrative privileges are managed in a separate, top-level `/roles_admin`
+ * collection, where the existence of a document signifies an admin user.
+ *
+ * Key Security Decisions:
+ * - User Isolation: Users can only read and write data within their own document tree (`/users/{userId}/...`). They cannot
+ *   access or even list other users' profiles.
+ * - Admin Privileges: Users with a document in the `/roles_admin` collection are considered administrators. They are granted
+ *   read-only access (`get`, `list`) to all user profiles and feedback. This prevents admins from impersonating users by
+ *   modifying their data.
+ * - Immutable Roles: The `/roles_admin` collection is read-only from the client-side to prevent any user, including other
+ *   admins, from escalating their own or others' privileges. Admin roles must be managed via the server-side Admin SDK.
+ * - Default Deny: All paths not explicitly matched are denied access by default.
+ *
+ * Denormalization for Authorization:
+ * Instead of storing an `isAdmin` flag on a user's profile (which would be difficult to secure), we use a separate collection,
+ * `/roles_admin/{userId}`. A simple, performant `exists()` check against this collection allows any rule in the system to
+ * instantly verify a user's admin status without needing to read the user's profile document itself.
+ *
+ * Structural Segregation:
+ * Private user data (profile, feedback) is correctly segregated under a path specific to that user (`/users/{userId}`). Public
+ * or administrative data structures (`/roles_admin`) are kept in separate top-level collections, ensuring that security rules for
+ * one do not inadvertently affect the other.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the authenticated user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     * @param userId The ID of the user document to check against.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the user is an owner and the document already exists.
+     * Used for safe update and delete operations.
+     * @param userId The ID of the user document to check against.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Returns true if the user has an admin role.
+     * Checks for the existence of a document in the roles_admin collection.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents. Users can create and manage their own profile. Admins have read-only access.
+     * @path /users/{userId}
+     * @allow (create) A new user (uid: 'user_abc') creates their own profile at `/users/user_abc`.
+     * @deny (update) A regular user (uid: 'user_abc') tries to update the profile at `/users/user_xyz`.
+     * @principle Restricts access to a user's own data tree and prevents user impersonation by admins.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Manages user-submitted feedback. A user can create, read, and manage their own feedback. Admins have read-only access.
+       * @path /users/{userId}/feedback/{feedbackId}
+       * @allow (create) A user (uid: 'user_abc') creates feedback at `/users/user_abc/feedback/feedback_123`.
+       * @deny (get) A user (uid: 'user_abc') tries to read feedback from `/users/user_xyz/feedback/feedback_456`.
+       * @principle Enforces document ownership via path hierarchy and validates relational integrity.
+       */
+      match /feedback/{feedbackId} {
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Defines which users have admin privileges. This collection is read-only for clients to prevent privilege escalation.
+     * @path /roles_admin/{userId}
+     * @allow (get) An admin user (uid: 'admin_1') reads the document at `/roles_admin/admin_2`.
+     * @deny (create) Any user attempts to create a document for themselves to gain admin rights.
+     * @principle Prevents privilege escalation by making roles read-only for clients. Roles must be managed server-side.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
