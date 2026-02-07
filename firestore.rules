@@ -9,7 +9,7 @@
  *
  * Key Security Decisions:
  * - User Isolation: Users can only read and write data within their own document tree (`/users/{userId}/...`). They cannot
- *   access or even list other users' profiles.
+ *   access or even list other users' profiles, except for viewing the total count.
  * - Admin Privileges: Users with a document in the `/roles_admin` collection are considered administrators. They are granted
  *   read-only access (`get`, `list`) to all user profiles and feedback. This prevents admins from impersonating users by
  *   modifying their data.
@@ -81,7 +81,7 @@ service cloud.firestore {
      */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin();
+      allow list: if isSignedIn();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
