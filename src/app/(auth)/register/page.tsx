@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { useAuth, useFirestore, initiateEmailSignUp, setDocumentNonBlocking } from '@/firebase';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { doc } from 'firebase/firestore';
+import { doc, getDocs, collection, query, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -44,25 +44,40 @@ export default function RegisterPage() {
     }
   
     const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
-      if (firebaseUser && form.formState.isSubmitSuccessful) {
-        const { name, email } = form.getValues();
-        const userDocRef = doc(firestore, 'users', firebaseUser.uid);
-        const userData = {
-          id: firebaseUser.uid,
-          name: name,
-          email: email,
-          registrationDate: new Date().toISOString(),
-          lastLogin: new Date().toISOString(),
-          roleId: 'user', // default role
-        };
-        // We are not awaiting this, so it's non-blocking
-        setDocumentNonBlocking(userDocRef, userData, { merge: true });
-        
-        toast({
-          title: 'Account Created!',
-          description: "You've been successfully registered.",
-        });
-      }
+        if (firebaseUser && form.formState.isSubmitSuccessful) {
+            const { name, email } = form.getValues();
+
+            // Check if this is the first user to make them an admin
+            const usersCollectionRef = collection(firestore, 'users');
+            const q = query(usersCollectionRef, limit(1));
+            const querySnapshot = await getDocs(q);
+            
+            const isFirstUser = querySnapshot.empty;
+            const role = isFirstUser ? 'admin' : 'user';
+
+            // Create user document
+            const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+            const userData = {
+                id: firebaseUser.uid,
+                name: name,
+                email: email,
+                registrationDate: new Date().toISOString(),
+                lastLogin: new Date().toISOString(),
+                roleId: role,
+            };
+            setDocumentNonBlocking(userDocRef, userData, { merge: true });
+
+            // If first user, also create admin role document
+            if (isFirstUser) {
+                const adminDocRef = doc(firestore, 'roles_admin', firebaseUser.uid);
+                setDocumentNonBlocking(adminDocRef, { role: 'admin' }, { merge: true });
+            }
+            
+            toast({
+                title: 'Account Created!',
+                description: "You've been successfully registered." + (isFirstUser ? " You are now an administrator." : ""),
+            });
+        }
     });
 
     return () => unsubscribe();
