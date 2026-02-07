@@ -39,14 +39,28 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const onSubmit = (values: z.infer<typeof loginSchema>) => {
-    initiateEmailSignIn(auth, values.email, values.password);
-    // The onAuthStateChanged listener in FirebaseProvider will handle the redirect
-    // We can show a toast here to indicate login is in progress.
-    toast({
-      title: 'Logging in...',
-      description: 'You will be redirected shortly.',
-    });
+  const onSubmit = async (values: z.infer<typeof loginSchema>) => {
+    try {
+      await initiateEmailSignIn(auth, values.email, values.password);
+      // The onAuthStateChanged listener in FirebaseProvider will handle the redirect
+      toast({
+        title: 'Logging in...',
+        description: 'You will be redirected shortly.',
+      });
+    } catch (error: any) {
+      let description = 'An unexpected error occurred. Please try again.';
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        description = 'Invalid email or password. Please check your credentials and try again.';
+      } else if (error.code === 'auth/invalid-email') {
+        description = 'The email address is not valid.';
+      }
+      
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description,
+      });
+    }
   };
   
   if (isUserLoading || user) {
@@ -100,7 +114,7 @@ export default function LoginPage() {
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-              Login
+              {form.formState.isSubmitting ? "Logging in..." : "Login"}
             </Button>
             <div className="text-center text-sm">
               Don&apos;t have an account?{' '}

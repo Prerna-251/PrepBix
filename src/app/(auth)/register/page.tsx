@@ -84,12 +84,28 @@ export default function RegisterPage() {
   }, [user, isUserLoading, router, auth, firestore, form, toast]);
 
 
-  const onSubmit = (values: z.infer<typeof registerSchema>) => {
-    initiateEmailSignUp(auth, values.email, values.password);
-    toast({
-        title: 'Creating account...',
-        description: 'Please wait while we set things up for you.',
-    });
+  const onSubmit = async (values: z.infer<typeof registerSchema>) => {
+    try {
+        await initiateEmailSignUp(auth, values.email, values.password);
+        toast({
+            title: 'Creating account...',
+            description: 'Please wait while we set things up for you.',
+        });
+    } catch(error: any) {
+        let description = "An unexpected error occurred. Please try again.";
+        if (error.code === 'auth/email-already-in-use') {
+            description = 'This email is already in use. Please login or use a different email.';
+        } else if (error.code === 'auth/invalid-email') {
+            description = 'Please enter a valid email address.';
+        } else if (error.code === 'auth/weak-password') {
+            description = 'The password is too weak. It must be at least 6 characters long.';
+        }
+        toast({
+            variant: "destructive",
+            title: "Registration Failed",
+            description: description,
+        });
+    }
   };
 
   if (isUserLoading || user) {
@@ -151,7 +167,7 @@ export default function RegisterPage() {
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                Create an account
+                {form.formState.isSubmitting ? "Creating account..." : "Create an account"}
             </Button>
             <div className="text-center text-sm">
               Already have an account?{' '}
