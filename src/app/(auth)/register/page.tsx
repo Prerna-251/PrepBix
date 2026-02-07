@@ -14,7 +14,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useUser } from '@/firebase/provider';
 
-
 const registerSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
   email: z.string().email({ message: 'Invalid email address' }),
@@ -42,64 +41,53 @@ export default function RegisterPage() {
     if (user && !isUserLoading) {
       router.push('/dashboard');
     }
-  
-    const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
-        if (firebaseUser && form.formState.isSubmitSuccessful) {
-            const { name, email } = form.getValues();
-
-            // Create user document with 'user' role.
-            // Admin roles must be assigned manually in the Firebase console for security.
-            const userDocRef = doc(firestore, 'users', firebaseUser.uid);
-            const userData = {
-                id: firebaseUser.uid,
-                name: name,
-                email: email,
-                registrationDate: new Date().toISOString(),
-                lastLogin: new Date().toISOString(),
-                roleId: 'user', // Default role is 'user'
-            };
-            setDocumentNonBlocking(userDocRef, userData, { merge: true });
-            
-            toast({
-                title: 'Account Created!',
-                description: "You've been successfully registered.",
-            });
-        }
-    });
-
-    return () => unsubscribe();
-  }, [user, isUserLoading, router, auth, firestore, form, toast]);
-
+  }, [user, isUserLoading, router]);
 
   const onSubmit = async (values: z.infer<typeof registerSchema>) => {
     try {
-        await initiateEmailSignUp(auth, values.email, values.password);
+      const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
+      const firebaseUser = userCredential.user;
+
+      if (firebaseUser) {
+        const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+        const userData = {
+          id: firebaseUser.uid,
+          name: values.name,
+          email: values.email,
+          registrationDate: new Date().toISOString(),
+          lastLogin: new Date().toISOString(),
+          roleId: 'user', // Default role is 'user'
+        };
+        setDocumentNonBlocking(userDocRef, userData, { merge: true });
+
         toast({
-            title: 'Creating account...',
-            description: 'Please wait while we set things up for you.',
+          title: 'Account Created!',
+          description: "You've been successfully registered.",
         });
-    } catch(error: any) {
-        let description = "An unexpected error occurred. Please try again.";
-        if (error.code === 'auth/email-already-in-use') {
-            description = 'This email is already in use. Please login or use a different email.';
-        } else if (error.code === 'auth/invalid-email') {
-            description = 'Please enter a valid email address.';
-        } else if (error.code === 'auth/weak-password') {
-            description = 'The password is too weak. It must be at least 6 characters long.';
-        }
-        toast({
-            variant: "destructive",
-            title: "Registration Failed",
-            description: description,
-        });
+        // The onAuthStateChanged listener in FirebaseProvider will handle the redirect.
+      }
+    } catch (error: any) {
+      let description = 'An unexpected error occurred. Please try again.';
+      if (error.code === 'auth/email-already-in-use') {
+        description = 'This email is already in use. Please login or use a different email.';
+      } else if (error.code === 'auth/invalid-email') {
+        description = 'Please enter a valid email address.';
+      } else if (error.code === 'auth/weak-password') {
+        description = 'The password is too weak. It must be at least 6 characters long.';
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Registration Failed',
+        description: description,
+      });
     }
   };
 
   if (isUserLoading || user) {
     return (
-        <div className="flex min-h-screen items-center justify-center">
-            <p>Loading...</p>
-        </div>
+      <div className="flex min-h-screen items-center justify-center">
+        <p>Loading...</p>
+      </div>
     );
   }
 
@@ -154,7 +142,7 @@ export default function RegisterPage() {
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? "Creating account..." : "Create an account"}
+              {form.formState.isSubmitting ? 'Creating account...' : 'Create an account'}
             </Button>
             <div className="text-center text-sm">
               Already have an account?{' '}
