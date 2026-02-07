@@ -6,10 +6,9 @@ export function Logo({ className }: { className?: string }) {
     <Image
       src="https://storage.googleapis.com/studiopublic/prepbix_logo_20240723_092928.png"
       alt="PrepBIX Logo"
-      width={1000}
-      height={700}
+      width={100}
+      height={70}
       className={cn(className)}
-      priority
     />
   );
 }
