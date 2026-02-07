@@ -46,7 +46,7 @@ export function Logo() {
       
       {/* Typography */}
       <text
-        x="40"
+        x="38"
         y="23"
         fontFamily="sans-serif"
         fontSize="18"
@@ -56,7 +56,7 @@ export function Logo() {
         Prep
       </text>
       <text
-        x="90"
+        x="88"
         y="23"
         fontFamily="sans-serif"
         fontSize="18"
