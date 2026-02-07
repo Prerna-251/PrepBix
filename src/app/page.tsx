@@ -1,7 +1,16 @@
 'use client';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, Zap, BookOpen, Target, BarChart2, BrainCircuit } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Home as HomeIcon, Settings, LogOut, UserPlus, CheckCircle, Zap, BookOpen, Target, BarChart2, BrainCircuit } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import Link from 'next/link';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -47,14 +56,25 @@ export default function Home() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const router = useRouter();
+  const isAnonymous = user?.isAnonymous;
 
   const handleDemoLogin = () => {
     if (auth) {
         initiateAnonymousSignIn(auth);
-        // After anonymous sign-in, the user state will change,
-        // and the header will update to show a link to the dashboard.
-        // We no longer need to programmatically push the user.
     }
+  };
+
+  const handleLogout = async () => {
+    if (auth) {
+      await auth.signOut();
+    }
+  };
+
+  const handleRegisterRedirect = async () => {
+    if (auth) {
+      await auth.signOut();
+    }
+    router.push('/register');
   };
 
   return (
@@ -64,17 +84,53 @@ export default function Home() {
           <Logo className="h-8 w-auto" />
           <span className="sr-only">PrepBIX</span>
         </Link>
-        <nav className="ml-auto flex gap-4 sm:gap-6">
+        <nav className="ml-auto flex items-center gap-4 sm:gap-6">
+          <ThemeToggle />
           {isUserLoading ? (
-            <div className="h-10 w-32 animate-pulse rounded-md bg-muted" />
-          ) : user && !user.isAnonymous ? (
-            <Button asChild>
-              <Link href="/dashboard">Go to Dashboard</Link>
-            </Button>
-          ) : user && user.isAnonymous ? (
-             <Button asChild>
-              <Link href="/dashboard">Go to Demo</Link>
-            </Button>
+            <div className="h-10 w-10 animate-pulse rounded-full bg-muted" />
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
+                  <Avatar>
+                    {user?.photoURL && <AvatarImage src={user.photoURL} alt="User Avatar" />}
+                    <AvatarFallback>{isAnonymous ? 'G' : (user?.email?.[0].toUpperCase() || 'U')}</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {isAnonymous ? (
+                    <>
+                        <DropdownMenuLabel>Guest User</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleRegisterRedirect}>
+                            <UserPlus className="mr-2 h-4 w-4" />
+                            <span>Register Now</span>
+                        </DropdownMenuItem>
+                    </>
+                ) : (
+                    <>
+                        <DropdownMenuLabel>{user?.displayName || user?.email || 'My Account'}</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                        <Link href="/dashboard">
+                            <HomeIcon className="mr-2 h-4 w-4" />
+                            <span>Dashboard</span>
+                        </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Settings</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleLogout}>
+                            <LogOut className="mr-2 h-4 w-4" />
+                            <span>Logout</span>
+                        </DropdownMenuItem>
+                    </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <>
               <Link
