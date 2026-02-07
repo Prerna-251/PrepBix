@@ -8,7 +8,6 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Logo } from '@/components/Logo';
 import { useUser, useAuth, initiateAnonymousSignIn } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 
 const features = [
   {
@@ -49,18 +48,12 @@ export default function Home() {
   const auth = useAuth();
   const router = useRouter();
 
-  useEffect(() => {
-    // After a user clicks "Try Demo", they become an anonymous user.
-    // This effect redirects them to the dashboard to start the demo experience.
-    // Regular logged-in users will not be redirected.
-    if (user?.isAnonymous) {
-      router.push('/dashboard');
-    }
-  }, [user, router]);
-
   const handleDemoLogin = () => {
     if (auth) {
         initiateAnonymousSignIn(auth);
+        // After anonymous sign-in, the user state will change,
+        // and the header will update to show a link to the dashboard.
+        // We no longer need to programmatically push the user.
     }
   };
 
@@ -77,6 +70,10 @@ export default function Home() {
           ) : user && !user.isAnonymous ? (
             <Button asChild>
               <Link href="/dashboard">Go to Dashboard</Link>
+            </Button>
+          ) : user && user.isAnonymous ? (
+             <Button asChild>
+              <Link href="/dashboard">Go to Demo</Link>
             </Button>
           ) : (
             <>
@@ -112,7 +109,7 @@ export default function Home() {
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   {isUserLoading ? (
                     <div className="h-11 w-48 animate-pulse rounded-md bg-muted" />
-                  ) : user && !user.isAnonymous ? (
+                  ) : user ? (
                      <Button asChild size="lg">
                         <Link href="/dashboard">Go to Dashboard</Link>
                       </Button>
