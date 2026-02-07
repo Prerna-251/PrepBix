@@ -42,14 +42,14 @@ export default function AdminUsersPage() {
                                     <TableCell>
                                         <div className="flex items-center gap-3">
                                             <Avatar>
-                                                <AvatarFallback>{user.name?.[0]?.toUpperCase() || user.email[0].toUpperCase()}</AvatarFallback>
+                                                <AvatarFallback>{(user.name?.[0] || user.email?.[0] || 'U').toUpperCase()}</AvatarFallback>
                                             </Avatar>
-                                            <span className="font-medium">{user.name}</span>
+                                            <span className="font-medium">{user.name || 'No Name'}</span>
                                         </div>
                                     </TableCell>
-                                    <TableCell>{user.email}</TableCell>
+                                    <TableCell>{user.email || 'No Email'}</TableCell>
                                     <TableCell>
-                                        <Badge variant={user.roleId === 'admin' ? 'destructive' : 'secondary'}>{user.roleId}</Badge>
+                                        <Badge variant={user.roleId === 'admin' ? 'destructive' : 'secondary'}>{user.roleId || 'user'}</Badge>
                                     </TableCell>
                                     <TableCell>
                                         {user.registrationDate ? format(new Date(user.registrationDate), 'PPP') : 'N/A'}
