@@ -12,7 +12,7 @@ import {z} from 'genkit';
 
 const PersonalizedInsightsInputSchema = z.object({
   questionText: z.string().describe('The text content of the question from the Mistake Book.'),
-  user দুর্বলTopics: z.array(z.string()).describe('List of topics where the user has demonstrated weakness.'),
+  userWeakTopics: z.array(z.string()).describe('List of topics where the user has demonstrated weakness.'),
 });
 export type PersonalizedInsightsInput = z.infer<typeof PersonalizedInsightsInputSchema>;
 
@@ -30,18 +30,18 @@ const prompt = ai.definePrompt({
   name: 'personalizedMistakeBookInsightsPrompt',
   input: {schema: PersonalizedInsightsInputSchema},
   output: {schema: PersonalizedInsightsOutputSchema},
-  prompt: `You are an AI-powered learning assistant specializing in providing personalized insights for students based on their mistake book questions and identified দুর্বল topics.
+  prompt: `You are an AI-powered learning assistant specializing in providing personalized insights for students based on their mistake book questions and identified weak topics.
 
   Given a question from the user's mistake book and a list of topics where the user has demonstrated weakness, provide:
 
-  1.  A concise insight summary that explains the core concepts required to solve the question, tailored to address the user's specific দুর্বল areas.
+  1.  A concise insight summary that explains the core concepts required to solve the question, tailored to address the user's specific weak areas.
   2.  A list of 2-3 recommended learning resources (YouTube video titles or other relevant resources) that can help the user improve their understanding of the related topics.
 
   Question: {{{questionText}}}
-  User দুর্বল Topics: {{#each user দুর্বলTopics}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+  User Weak Topics: {{#each userWeakTopics}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
   Insight Summary:  Focus on the weaknesses of the student, be as specific as possible.
-  Recommended Resources:  These should align with the identified দুর্বল topics. They are video titles, so don't mention the URL.
+  Recommended Resources:  These should align with the identified weak topics. They are video titles, so don't mention the URL.
   `,
 });
 

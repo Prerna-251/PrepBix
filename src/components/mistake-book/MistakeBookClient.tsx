@@ -33,7 +33,7 @@ export function MistakeBookClient({ mistakes }: { mistakes: Mistake[] }) {
     try {
       const result = await getPersonalizedInsights({
         questionText: question.text,
-        user দুর্বলTopics: dashboardStats.weakTopics,
+        userWeakTopics: dashboardStats.weakTopics,
       });
       setInsights(prev => ({ ...prev, [mistake.id]: result }));
     } catch (error) {
