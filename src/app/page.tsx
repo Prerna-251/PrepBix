@@ -88,7 +88,7 @@ export default function Home() {
     <div className="flex flex-col min-h-screen bg-background">
       <header className="px-4 lg:px-6 h-16 flex items-center bg-background/80 backdrop-blur-sm sticky top-0 z-50 border-b">
         <Link href="/" className="flex items-center justify-center" prefetch={false}>
-          <Logo className="h-8 w-auto" />
+          <Logo className="h-8" />
           <span className="sr-only">PrepBIX</span>
         </Link>
         <nav className="ml-auto flex items-center gap-4 sm:gap-6">
