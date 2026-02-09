@@ -17,6 +17,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Logo } from '@/components/Logo';
 import { useUser, useAuth, initiateAnonymousSignIn } from '@/firebase';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const features = [
   {
@@ -64,6 +65,14 @@ export default function Home() {
   const router = useRouter();
   const isAnonymous = user?.isAnonymous;
 
+  useEffect(() => {
+    // If the user is logged in (and not a guest), redirect them to the dashboard.
+    if (user && !isUserLoading && !isAnonymous) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, isAnonymous, router]);
+
+
   const handleDemoLogin = () => {
     if (auth) {
         initiateAnonymousSignIn(auth);
@@ -83,6 +92,16 @@ export default function Home() {
     }
     router.push('/register');
   };
+
+  // While loading auth state, or if a redirect is imminent for a logged-in user,
+  // show a simple loading screen to prevent the landing page from flashing.
+  if (isUserLoading || (user && !isAnonymous)) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

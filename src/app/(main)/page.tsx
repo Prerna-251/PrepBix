@@ -1,9 +1,4 @@
-import { redirect } from 'next/navigation';
-
-// This page is not meant to be rendered directly.
-// It exists to handle the case where a logged-in user navigates to the root URL ('/').
-// We redirect them to their dashboard, which is the expected behavior.
-// This also resolves a build conflict with the main marketing page at `src/app/page.tsx`.
-export default function MainPage() {
-  redirect('/dashboard');
-}
+// This file is intentionally left without a default export
+// to resolve a Next.js build conflict between `app/page.tsx` and `app/(main)/page.tsx`.
+// The route at `(main)/` is handled by redirecting from `app/page.tsx`.
+export {};
