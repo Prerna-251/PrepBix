@@ -1,6 +1,6 @@
 'use client';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collectionGroup, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
@@ -13,8 +13,8 @@ export default function AdminFeedbackPage() {
 
     const feedbackQuery = useMemoFirebase(() => {
         if (!firestore || !isAdmin || isAdminLoading) return null;
-        // Query across all 'feedback' subcollections using a collection group query.
-        return query(collectionGroup(firestore, 'feedback'), orderBy('submissionDate', 'desc'));
+        // Query the top-level 'feedback' collection.
+        return query(collection(firestore, 'feedback'), orderBy('submissionDate', 'desc'));
     }, [firestore, isAdmin, isAdminLoading]);
 
     const { data: feedback, isLoading: feedbackLoading } = useCollection(feedbackQuery);

@@ -59,32 +59,19 @@ service cloud.firestore {
     // Top-Level Collections
     // ------------------------------------------------------------------------
 
+    /**
+     * @description Manages all user feedback, stored in a single top-level collection.
+     * @path /feedback/{docId}
+     * @allow (create) Any authenticated user can create a feedback document for themselves.
+     * @allow (read) Only admins can read the list of all feedback.
+     * @deny (update, delete) All modifications are denied to ensure feedback integrity.
+     */
     match /feedback/{docId} {
-      // Any logged-in user can submit feedback
-      allow create: if isSignedIn();
-    
-      // Only admin can read/list all feedback
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow read: if isAdmin();
-    
-      // No updates or deletes
       allow update, delete: if false;
     }
     
-    // ------------------------------------------------------------------------
-    // Collection Group Rules
-    // ------------------------------------------------------------------------
-
-    /**
-     * @description Allows admins to perform a collection group query on all feedback across all users.
-     * @path /{path=**}/feedback/{feedbackId}
-     * @allow (list) An admin lists all feedback documents.
-     * @deny (list) A regular user attempts to list all feedback.
-     * @principle Grants broad, read-only access to a specific collection type for administrative purposes.
-     */
-    match /{path=**}/feedback/{feedbackId} {
-      allow list: if isAdmin();
-    }
-
     // ------------------------------------------------------------------------
     // Collection Rules
     // ------------------------------------------------------------------------
@@ -102,22 +89,6 @@ service cloud.firestore {
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
-
-      /**
-       * @description Manages user-submitted feedback. A user can create their own feedback. Admins have read-only access.
-       * @path /users/{userId}/feedback/{feedbackId}
-       * @allow (create) Any authenticated user creates feedback for themselves.
-       * @deny (update, delete) All other operations are denied to ensure data integrity and privacy.
-       * @principle Enforces create-only access for users and immutability.
-       */
-      match /feedback/{feedbackId} {
-        allow create: if isOwner(userId) && request.resource.data.userId == userId;
-        // Admins can read individual feedback documents or list feedback for a single user.
-        // This also ensures the collection group query for admins is not blocked.
-        allow get, list: if isAdmin();
-        // No one can update or delete feedback.
-        allow update, delete: if false;
-      }
       
       /**
        * @description Manages game sessions for the PrepBIX Arena. Users can create their own sessions and read their history. Admins can read history.

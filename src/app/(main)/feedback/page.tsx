@@ -42,7 +42,7 @@ export default function FeedbackPage() {
       return;
     }
 
-    const feedbackCollectionRef = collection(firestore, 'users', user.uid, 'feedback');
+    const feedbackCollectionRef = collection(firestore, 'feedback');
     addDocumentNonBlocking(feedbackCollectionRef, {
       ...values,
       userId: user.uid,
