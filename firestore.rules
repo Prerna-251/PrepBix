@@ -5,27 +5,15 @@
  *
  * Data Structure: User-specific data is hierarchically organized under `/users/{userId}`. This includes the user's profile
  * document and nested subcollections for `feedback` and `gameSessions`. Administrative privileges are managed in a separate,
- * top-level `/roles_admin` collection, where the existence of a document signifies an admin user.
+ * top-level `/roles_admin` collection or by a hardcoded admin email.
  *
  * Key Security Decisions:
  * - User Isolation: Users can only read and write data within their own document tree (`/users/{userId}/...`). They cannot
  *   access or even list other users' profiles.
- * - Admin Privileges: Users with a document in the `/roles_admin` collection are considered administrators. They are granted
- *   read-only access (`get`, `list`) to all user profiles and subcollections. This prevents admins from impersonating users by
- *   modifying their data.
- * - Immutable Roles & Game History: The `/roles_admin` collection is read-only from the client-side to prevent privilege escalation.
- *   Similarly, game sessions are immutable (create-only) to preserve a user's performance history.
+ * - Admin Privileges: Users with a document in the `/roles_admin` collection or with the specified admin email are considered administrators.
+ *   They are granted read-only access (`get`, `list`) to all user profiles and subcollections.
+ * - Immutable Data: Game sessions and feedback are immutable (create-only) to preserve a user's history and feedback integrity.
  * - Default Deny: All paths not explicitly matched are denied access by default.
- *
- * Denormalization for Authorization:
- * Instead of storing an `isAdmin` flag on a user's profile (which would be difficult to secure), we use a separate collection,
- * `/roles_admin/{userId}`. A simple, performant `exists()` check against this collection allows any rule in the system to
- * instantly verify a user's admin status without needing to read the user's profile document itself.
- *
- * Structural Segregation:
- * Private user data (profile, feedback, game sessions) is correctly segregated under a path specific to that user (`/users/{userId}`).
- * Public or administrative data structures (`/roles_admin`) are kept in separate top-level collections, ensuring that security rules for
- * one do not inadvertently affect the other.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -61,11 +49,15 @@ service cloud.firestore {
     }
 
     /**
-     * Returns true if the user is an admin role.
-     * Checks for the existence of a document in the roles_admin collection.
+     * Returns true if the user is an admin.
+     * Checks for the existence of a document in the roles_admin collection
+     * or if the user's email matches the admin email.
      */
     function isAdmin() {
-      return isSignedIn() && (exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)));
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
+        request.auth.token.email == 'prernagayakwad03@gmail.com'
+      );
     }
 
     // ------------------------------------------------------------------------
@@ -102,18 +94,15 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
 
       /**
-       * @description Manages user-submitted feedback. A user can create, read, and manage their own feedback. Admins have read-only access.
+       * @description Manages user-submitted feedback. A user can create their own feedback. Admins have read-only access via collection group query.
        * @path /users/{userId}/feedback/{feedbackId}
-       * @allow (create) A user (uid: 'user_abc') creates feedback at `/users/user_abc/feedback/feedback_123`.
-       * @deny (get) A user (uid: 'user_abc') tries to read feedback from `/users/user_xyz/feedback/feedback_456`.
-       * @principle Enforces document ownership via path hierarchy and validates relational integrity.
+       * @allow (create) Any authenticated user creates feedback for themselves.
+       * @deny (get, list, update, delete) All other operations are denied to ensure data integrity and privacy.
+       * @principle Enforces create-only access for users and immutability.
        */
       match /feedback/{feedbackId} {
-        allow get: if isOwner(userId) || isAdmin();
-        allow list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) && request.resource.data.userId == userId;
-        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-        allow delete: if isExistingOwner(userId);
+        allow get, list, update, delete: if false;
       }
       
       /**
