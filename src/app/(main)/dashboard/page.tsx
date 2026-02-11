@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { AnalyticsCharts } from '@/components/dashboard/AnalyticsCharts';
 import Link from 'next/link';
-import { useCollection, useFirestore, useMemoFirebase, useFirebase, useUser } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import { AnonymousDashboard } from '@/components/dashboard/AnonymousDashboard';
