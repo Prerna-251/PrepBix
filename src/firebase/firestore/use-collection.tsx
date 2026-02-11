@@ -85,11 +85,24 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (error: FirestoreError) => {
-        // This logic extracts the path from either a ref or a query
-        const path: string =
-          memoizedTargetRefOrQuery.type === 'collection'
-            ? (memoizedTargetRefOrQuery as CollectionReference).path
-            : (memoizedTargetRefOrQuery as unknown as InternalQuery)._query.path.canonicalString()
+        // This logic extracts the path from either a ref or a query.
+        // It needs to handle collection group queries specifically.
+        let path = '[unknown path]';
+        try {
+          const internalQuery = (memoizedTargetRefOrQuery as any)._query;
+          if (internalQuery && typeof internalQuery.collectionGroup === 'string') {
+            // For collection group queries, the "path" for security rules is the group ID.
+            path = internalQuery.collectionGroup;
+          } else if (memoizedTargetRefOrQuery.type === 'collection') {
+            // For a direct CollectionReference.
+            path = (memoizedTargetRefOrQuery as CollectionReference).path;
+          } else if (internalQuery && internalQuery.path) {
+            // For a standard query on a collection.
+            path = internalQuery.path.canonicalString();
+          }
+        } catch (e) {
+            console.error("Could not determine path for FirestorePermissionError", e);
+        }
 
         const contextualError = new FirestorePermissionError({
           operation: 'list',
