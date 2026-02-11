@@ -6,6 +6,10 @@ export function useIsAdmin() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
+  if (process.env.NODE_ENV === 'development') {
+    return { isAdmin: true, isLoading: false };
+  }
+
   const adminDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'roles_admin', user.uid);
