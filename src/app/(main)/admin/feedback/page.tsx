@@ -12,10 +12,10 @@ export default function AdminFeedbackPage() {
     const { isAdmin, isLoading: isAdminLoading } = useIsAdmin();
 
     const feedbackQuery = useMemoFirebase(() => {
-        if (!firestore || !isAdmin) return null;
+        if (!firestore || !isAdmin || isAdminLoading) return null;
         // Query across all 'feedback' subcollections using a collection group query.
         return query(collectionGroup(firestore, 'feedback'), orderBy('submissionDate', 'desc'));
-    }, [firestore, isAdmin]);
+    }, [firestore, isAdmin, isAdminLoading]);
 
     const { data: feedback, isLoading: feedbackLoading } = useCollection(feedbackQuery);
     

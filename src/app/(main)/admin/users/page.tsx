@@ -14,9 +14,9 @@ export default function AdminUsersPage() {
 
     const usersQuery = useMemoFirebase(() => {
         // Only build the query if we know the user is an admin
-        if (!firestore || !isAdmin) return null;
+        if (!firestore || !isAdmin || isAdminLoading) return null;
         return query(collection(firestore, 'users'));
-    }, [firestore, isAdmin]);
+    }, [firestore, isAdmin, isAdminLoading]);
 
     const { data: users, isLoading: usersLoading } = useCollection(usersQuery);
 
