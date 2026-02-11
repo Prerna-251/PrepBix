@@ -4,13 +4,12 @@
  * administrators read-only access to all user data for moderation and support purposes, preventing them from modifying user data.
  *
  * Data Structure: User-specific data is hierarchically organized under `/users/{userId}`. This includes the user's profile
- * document and nested subcollections for `feedback` and `gameSessions`. Administrative privileges are managed in a separate,
- * top-level `/roles_admin` collection or by a hardcoded admin email.
+ * document and nested subcollections for `feedback` and `gameSessions`. Administrative privileges are managed by a hardcoded admin email.
  *
  * Key Security Decisions:
  * - User Isolation: Users can only read and write data within their own document tree (`/users/{userId}/...`). They cannot
  *   access or even list other users' profiles.
- * - Admin Privileges: Users with a document in the `/roles_admin` collection or with the specified admin email are considered administrators.
+ * - Admin Privileges: A user with the specified admin email is considered an administrator.
  *   They are granted read-only access (`get`, `list`) to all user profiles and subcollections.
  * - Immutable Data: Game sessions and feedback are immutable (create-only) to preserve a user's history and feedback integrity.
  * - Default Deny: All paths not explicitly matched are denied access by default.
@@ -50,14 +49,10 @@ service cloud.firestore {
 
     /**
      * Returns true if the user is an admin.
-     * Checks for the existence of a document in the roles_admin collection
-     * or if the user's email matches the admin email.
+     * Checks if the user's email matches the admin email.
      */
     function isAdmin() {
-      return isSignedIn() && (
-        exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
-        request.auth.token.email == 'prernagayakwad03@gmail.com'
-      );
+      return isSignedIn() && request.auth.token.email == 'prernagayakwad03@gmail.com';
     }
 
     // ------------------------------------------------------------------------
