@@ -56,6 +56,21 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------------
+    // Top-Level Collections
+    // ------------------------------------------------------------------------
+
+    match /feedback/{docId} {
+      // Any logged-in user can submit feedback
+      allow create: if isSignedIn();
+    
+      // Only admin can read/list all feedback
+      allow read: if isAdmin();
+    
+      // No updates or deletes
+      allow update, delete: if false;
+    }
+    
+    // ------------------------------------------------------------------------
     // Collection Group Rules
     // ------------------------------------------------------------------------
 
