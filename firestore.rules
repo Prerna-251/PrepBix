@@ -94,15 +94,19 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
 
       /**
-       * @description Manages user-submitted feedback. A user can create their own feedback. Admins have read-only access via collection group query.
+       * @description Manages user-submitted feedback. A user can create their own feedback. Admins have read-only access.
        * @path /users/{userId}/feedback/{feedbackId}
        * @allow (create) Any authenticated user creates feedback for themselves.
-       * @deny (get, list, update, delete) All other operations are denied to ensure data integrity and privacy.
+       * @deny (update, delete) All other operations are denied to ensure data integrity and privacy.
        * @principle Enforces create-only access for users and immutability.
        */
       match /feedback/{feedbackId} {
         allow create: if isOwner(userId) && request.resource.data.userId == userId;
-        allow get, list, update, delete: if false;
+        // Admins can read individual feedback documents or list feedback for a single user.
+        // This also ensures the collection group query for admins is not blocked.
+        allow get, list: if isAdmin();
+        // No one can update or delete feedback.
+        allow update, delete: if false;
       }
       
       /**
