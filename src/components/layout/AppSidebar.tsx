@@ -14,7 +14,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/Logo';
-import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare, Shield, Swords, Lock } from 'lucide-react';
+import { LayoutDashboard, Shapes, TestTube, Target, Bookmark, Bot, Settings, LifeBuoy, MessageSquare, Shield, Swords, Lock, MessageCircle } from 'lucide-react';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import { useUser } from '@/firebase';
 
@@ -74,6 +74,14 @@ export function AppSidebar() {
                             <SidebarMenuButton isActive={isActive('/admin/users')} tooltip={{ children: 'Users' }}>
                                 <Shield />
                                 <span>Users</span>
+                            </SidebarMenuButton>
+                        </Link>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <Link href="/admin/feedback">
+                            <SidebarMenuButton isActive={isActive('/admin/feedback')} tooltip={{ children: 'Feedback' }}>
+                                <MessageCircle />
+                                <span>Feedback</span>
                             </SidebarMenuButton>
                         </Link>
                     </SidebarMenuItem>

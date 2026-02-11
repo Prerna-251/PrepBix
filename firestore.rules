@@ -69,6 +69,21 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------------
+    // Collection Group Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Allows admins to perform a collection group query on all feedback across all users.
+     * @path /{path=**}/feedback/{feedbackId}
+     * @allow (list) An admin lists all feedback documents.
+     * @deny (list) A regular user attempts to list all feedback.
+     * @principle Grants broad, read-only access to a specific collection type for administrative purposes.
+     */
+    match /{path=**}/feedback/{feedbackId} {
+      allow list: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------------
     // Collection Rules
     // ------------------------------------------------------------------------
 
